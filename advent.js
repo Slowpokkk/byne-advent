@@ -169,25 +169,41 @@ document.addEventListener('visibilitychange', () => {
 });
 
 
+
 document.addEventListener('DOMContentLoaded', () => {
-  const links = document.querySelectorAll(
-    'a[href="#calendar-section"]'
-  );
+  document.querySelectorAll('a[href="#calendar-section"]')
+    .forEach(link => {
+      link.addEventListener('click', (e) => {
+        const target = document.getElementById('calendar-section');
+        if (!target) return;
 
-  links.forEach(link => {
-    link.addEventListener('click', (e) => {
-      const target = document.getElementById('calendar-section');
-      if (!target) return;
+        e.preventDefault();
 
-      e.preventDefault();
+        const start = window.scrollY;
+        const end = target.getBoundingClientRect().top + start;
+        const distance = end - start;
+        const duration = 1600;
+        const startTime = performance.now();
 
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
+        function animate(currentTime) {
+          const elapsed = currentTime - startTime;
+          const t = Math.min(elapsed / duration, 1);
+
+          const ease = t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+          window.scrollTo({
+            top: start + distance * ease,
+            behavior: 'instant'
+          });
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          }
+        }
+
+        requestAnimationFrame(animate);
       });
     });
-  });
 });
-
-setInterval(refresh, 30000);
-refresh();
