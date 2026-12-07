@@ -167,5 +167,27 @@ window.addEventListener('storage', event => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
 });
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const links = document.querySelectorAll(
+    'a[href="#calendar-section"]'
+  );
+
+  links.forEach(link => {
+    link.addEventListener('click', (e) => {
+      const target = document.getElementById('calendar-section');
+      if (!target) return;
+
+      e.preventDefault();
+
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    });
+  });
+});
+
 setInterval(refresh, 30000);
 refresh();
