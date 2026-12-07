@@ -169,3 +169,27 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(refresh, 30000);
 refresh();
+
+
+// Move the whole decoration together so the cords stay attached to the fir.
+const garland = document.querySelector('.hero-garland');
+const cover = garland.closest('.hero');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let garlandFrame = 0;
+
+function updateGarlandDrift() {
+  garlandFrame = 0;
+  const bounds = cover.getBoundingClientRect();
+  const progress = bounds.height ? Math.min(1, Math.max(0, -bounds.top / bounds.height)) : 0;
+  const offset = reducedMotion.matches ? 0 : -8 * progress;
+  garland.style.setProperty('--garland-drift', `${offset.toFixed(2)}px`);
+}
+
+function scheduleGarlandDrift() {
+  if (!garlandFrame) garlandFrame = requestAnimationFrame(updateGarlandDrift);
+}
+
+window.addEventListener('scroll', scheduleGarlandDrift, { passive: true });
+window.addEventListener('resize', scheduleGarlandDrift, { passive: true });
+reducedMotion.addEventListener('change', scheduleGarlandDrift);
+scheduleGarlandDrift();

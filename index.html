@@ -12,7 +12,36 @@
 <body>
   <main>
     <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero-garland" aria-hidden="true">
+        <source media="(max-width: 560px)" srcset="assets/byne-garland-mobile.png">
+        <img src="assets/byne-garland-wide.png" width="1536" height="1024" alt="" fetchpriority="high">
+      </picture>
       <div class="invitation">
+        <svg class="invitation-art" viewBox="104 182 790 1153" aria-hidden="true" focusable="false">
+          <defs>
+            <image id="invitation-photo" href="assets/envelope.webp" width="1000" height="1500"/>
+            <clipPath id="invitation-back">
+              <path d="M104 746 155 656H844L894 746V1335H104Z"/>
+            </clipPath>
+            <clipPath id="invitation-paper">
+              <path d="M155 182H844V792L554 1071H445L155 792Z"/>
+            </clipPath>
+            <clipPath id="invitation-front">
+              <path d="M104 746 445 1069H554L894 746V1335H104Z"/>
+            </clipPath>
+            <clipPath id="invitation-corner">
+              <path d="M887 1190H894V1335H720L761 1270Z"/>
+            </clipPath>
+          </defs>
+          <use href="#invitation-photo" clip-path="url(#invitation-back)"/>
+          <g class="invitation-paper-motion">
+            <use href="#invitation-photo" clip-path="url(#invitation-paper)"/>
+          </g>
+          <use href="#invitation-photo" clip-path="url(#invitation-front)"/>
+          <g clip-path="url(#invitation-corner)">
+            <use href="#invitation-photo" transform="translate(998 0) scale(-1 1)"/>
+          </g>
+        </svg>
         <svg class="wax-mark" viewBox="0 0 968 963" aria-hidden="true" focusable="false">
           <defs>
             <filter id="wax-deboss" color-interpolation-filters="sRGB">
@@ -41,7 +70,7 @@
         </svg>
         <div class="hero-copy">
           <p class="season">Адвент BYNE · 9–23 декабря</p>
-          <h1 id="hero-title">Декабрь <span class="keep-together">со вкусом</span><br><em>шоколада</em></h1>
+          <h1 id="hero-title">Декабрь<br><span class="keep-together">со вкусом</span><br><em>шоколада</em></h1>
           <p class="intro-copy">Открывай по одной шоколадной дольке в день и узнавай, что BYNE спрятал под фольгой.</p>
           <a class="hero-button" href="#calendar-section">К окошкам</a>
         </div>
