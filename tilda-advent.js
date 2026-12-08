@@ -458,6 +458,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
     ['До встречи, декабрь', 'Вспомни самый тёплый момент этого месяца и запиши его одной строкой.']
   ];
 
+  const openingHour = 10;
   const firstDay = 9;
   const lastDay = firstDay + surprises.length - 1;
   const doors = new Map([
@@ -496,22 +497,15 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
   }
 
   let opened = readOpenedDays();
-  let openedEarly = false;
 
-  function localDate() {
-    const parts = dateFormatter.formatToParts(new Date());
-    return Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
-  }
-
-  function calendarDay({ year, month, day } = localDate()) {
+  function calendarDay(now = Date.now()) {
     if (isPreview) return 14;
+    // Before 10:00 Moscow time, the previous day's offer is still active.
+    const windowDate = new Date(now - openingHour * 60 * 60 * 1000);
+    const parts = dateFormatter.formatToParts(windowDate);
+    const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
     if (year < 2026 || (year === 2026 && month < 12)) return 0;
     return year > 2026 ? lastDay + 1 : day;
-  }
-
-  // Allow the first door to be tested until the campaign starts in Moscow.
-  function campaignDay(today) {
-    return today > 0 && today < firstDay ? firstDay : today;
   }
 
   const buttons = new Map([...doors.keys()].map(day => {
@@ -539,18 +533,16 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
 
   function refresh() {
     const today = calendarDay();
-    const activeDay = campaignDay(today);
     testWindows.hidden = !isPreview && today > 4;
-    if (activeDay >= firstDay && activeDay <= lastDay) {
-      activeRelief.setAttribute('href', '#relief-' + activeDay);
+    if (today >= firstDay && today <= lastDay) {
+      activeRelief.setAttribute('href', '#relief-' + today);
     } else {
       activeRelief.removeAttribute('href');
     }
 
     buttons.forEach((button, day) => {
-      const availableDay = day < firstDay ? today : activeDay;
-      const state = day < availableDay ? 'past' : day === availableDay ? 'today' : 'future';
-      const alreadyOpened = day === firstDay && today < firstDay ? openedEarly : opened.has(day);
+      const state = day < today ? 'past' : day === today ? 'today' : 'future';
+      const alreadyOpened = opened.has(day);
       const labels = {
         past: 'дата прошла',
         today: alreadyOpened ? 'открыто, посмотреть снова' : 'открыть окошко',
@@ -563,12 +555,11 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
 
   function showDay(day) {
     dialogDate.textContent = `${day} декабря`;
-    const actualDay = calendarDay();
-    const today = day < firstDay ? actualDay : campaignDay(actualDay);
+    const today = calendarDay();
     let offerUrl;
     if (!isPreview && day > today) {
       dialogTitle.textContent = 'Ещё немного';
-      dialogCopy.textContent = `Это окошко откроется ${day} декабря в полночь по московскому времени.`;
+      dialogCopy.textContent = `Это окошко откроется ${day} декабря в ${openingHour}:00 по московскому времени.`;
     } else if (!isPreview && day < today) {
       dialogTitle.textContent = 'Этот день уже прошёл';
       dialogCopy.textContent = doors.has(today)
@@ -579,15 +570,11 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
       offerUrl = url;
       dialogTitle.textContent = title;
       dialogCopy.textContent = copy;
-      if (day === firstDay && actualDay < firstDay) {
-        openedEarly = true;
-      } else {
-        opened.add(day);
-        try {
-          localStorage.setItem(storageKey, JSON.stringify([...opened]));
-        } catch {
-          // The current tab keeps progress when browser storage is unavailable.
-        }
+      opened.add(day);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...opened]));
+      } catch {
+        // The current tab keeps progress when browser storage is unavailable.
       }
     }
     if (offerUrl) {
