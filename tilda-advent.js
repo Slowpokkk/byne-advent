@@ -339,7 +339,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
       <div class="calendar-inner">
         <div class="calendar-copy">
           <h2 id="calendar-title">Что под <em>фольгой?</em></h2>
-          <p>Каждое предложение будет действовать ровно 24 часа, успевай забрать.</p>
+          <p>Предложения будут открываться каждый день в 10:00 по Москве и действовать ровно 24 часа, успевай забрать.</p>
         </div>
         <div class="calendar-visual">
           <p id="preview" class="preview" hidden>Предпросмотр на 14 декабря · доступны все окошки</p>
