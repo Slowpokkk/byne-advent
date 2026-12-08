@@ -330,7 +330,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
             <span class="hero-season-dates">9–23 ДЕКАБРЯ</span>
           </p>
           <h1 id="hero-title">Декабрь <span class="keep-together">со вкусом</span><br><em>шоколада</em></h1>
-          <p class="intro-copy">Мы спрятали под фольгой 15 маленьких радостей: подарки, скидки и кое-что ещё. Открывай по одной шоколадной дольке в день и узнавай, что внутри.</p>
+          <p class="intro-copy">Мы спрятали под&nbsp;фольгой 15 маленьких радостей: подарки, скидки и&nbsp;кое-что ещё. Открывай по&nbsp;одной шоколадной дольке в&nbsp;день и&nbsp;узнавай, что внутри.</p>
         </div>
       </div>
     </section>
