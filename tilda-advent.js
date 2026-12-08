@@ -338,11 +338,11 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
     <section id="calendar-section" class="calendar" aria-labelledby="calendar-title" tabindex="-1">
       <div class="calendar-inner">
         <div class="calendar-copy">
-          <h2 id="calendar-title">Что под <em>фольгой?</em></h2>
-          <p>Предложения будут открываться каждый день в 10:00 по Москве и действовать ровно 24 часа, успевай забрать.</p>
+          <h2 id="calendar-title">Что под&nbsp;<em>фольгой?</em></h2>
+          <p>Предложения будут открываться каждый день в&nbsp;10:00 по&nbsp;Москве и&nbsp;действовать ровно 24&nbsp;часа, успевай забрать.</p>
         </div>
         <div class="calendar-visual">
-          <p id="preview" class="preview" hidden>Предпросмотр на 14 декабря · доступны все окошки</p>
+          <p id="preview" class="preview" hidden>Предпросмотр на&nbsp;14&nbsp;декабря</p>
           <div class="calendar-board">
             <svg class="calendar-art" viewBox="0 0 650 866.6667" preserveAspectRatio="none" aria-hidden="true">
               <defs>
@@ -430,7 +430,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
     <p id="dialog-date" class="season"></p>
     <h2 id="dialog-title"></h2>
     <p id="dialog-copy"></p>
-    <a id="dialog-offer-link" class="offer-link" hidden>Перейти</a>
+    <a id="dialog-offer-link" class="offer-link" hidden></a>
   </dialog>
 </template>
 `;
@@ -439,9 +439,9 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
   host.before(embed.content.querySelector('style'));
   root.append(template.content);
 
-  // У каждой карточки можно указать ссылку третьим значением после заголовка и текста.
+  // После заголовка и текста можно указать ссылку и подпись кнопки.
   const surprises = [
-    ['Начало декабря', 'Начни этот адвент с чашки горячего шоколада и одного маленького желания на декабрь.'],
+    ['Мини-сумки со\u00a0скидкой 15%', 'Выбирай мини-сумку для\u00a0себя или в\u00a0подарок.', '/advent_9', 'Выбрать мини-сумку'],
     ['Оттенок тёмной вишни', 'Добавь к привычному образу глубокий вишнёвый оттенок. Даже одной детали достаточно.'],
     ['Золотой штрих', 'Выбери одно украшение или аксессуар с тёплым металлическим блеском.'],
     ['Вечер для себя', 'Выключи уведомления, зажги свечу и включи фильм, который давно хотела пересмотреть.'],
@@ -499,13 +499,16 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
   let opened = readOpenedDays();
 
   function calendarDay(now = Date.now()) {
-    if (isPreview) return 14;
     // Before 10:00 Moscow time, the previous day's offer is still active.
     const windowDate = new Date(now - openingHour * 60 * 60 * 1000);
     const parts = dateFormatter.formatToParts(windowDate);
     const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
     if (year < 2026 || (year === 2026 && month < 12)) return 0;
     return year > 2026 ? lastDay + 1 : day;
+  }
+
+  function canPreview(day, today) {
+    return isPreview && (day !== firstDay || today >= firstDay);
   }
 
   const buttons = new Map([...doors.keys()].map(day => {
@@ -533,15 +536,18 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
 
   function refresh() {
     const today = calendarDay();
+    const activeDay = isPreview ? 14 : today;
     testWindows.hidden = !isPreview && today > 4;
-    if (today >= firstDay && today <= lastDay) {
-      activeRelief.setAttribute('href', '#relief-' + today);
+    if (activeDay >= firstDay && activeDay <= lastDay) {
+      activeRelief.setAttribute('href', '#relief-' + activeDay);
     } else {
       activeRelief.removeAttribute('href');
     }
 
     buttons.forEach((button, day) => {
-      const state = day < today ? 'past' : day === today ? 'today' : 'future';
+      const preview = canPreview(day, today);
+      const availableDay = preview ? activeDay : today;
+      const state = day < availableDay ? 'past' : day === availableDay ? 'today' : 'future';
       const alreadyOpened = opened.has(day);
       const labels = {
         past: 'дата прошла',
@@ -549,25 +555,28 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
         future: 'пока закрыто'
       };
       button.dataset.state = state;
-      button.setAttribute('aria-label', `${day} декабря, ${isPreview ? 'посмотреть в предпросмотре' : labels[state]}`);
+      button.setAttribute('aria-label', `${day} декабря, ${preview ? 'посмотреть в предпросмотре' : labels[state]}`);
     });
   }
 
   function showDay(day) {
-    dialogDate.textContent = `${day} декабря`;
+    dialogDate.textContent = `${day}\u00a0декабря`;
     const today = calendarDay();
+    const preview = canPreview(day, today);
     let offerUrl;
-    if (!isPreview && day > today) {
+    let offerLabel;
+    if (!preview && day > today) {
       dialogTitle.textContent = 'Ещё немного';
-      dialogCopy.textContent = `Это окошко откроется ${day} декабря в ${openingHour}:00 по московскому времени.`;
-    } else if (!isPreview && day < today) {
+      dialogCopy.textContent = `Это окошко откроется ${day}\u00a0декабря в\u00a0${openingHour}:00 по\u00a0московскому времени.`;
+    } else if (!preview && day < today) {
       dialogTitle.textContent = 'Этот день уже прошёл';
       dialogCopy.textContent = doors.has(today)
-        ? 'Сюрприз дня ждёт тебя в сегодняшнем окошке.'
-        : 'Основной адвент проходит с 9 по 23 декабря.';
+        ? 'Сюрприз дня ждёт тебя в\u00a0сегодняшнем окошке.'
+        : 'Основной адвент проходит с\u00a09 по\u00a023\u00a0декабря.';
     } else {
-      const [title, copy, url] = doors.get(day);
+      const [title, copy, url, label = 'Перейти'] = doors.get(day);
       offerUrl = url;
+      offerLabel = label;
       dialogTitle.textContent = title;
       dialogCopy.textContent = copy;
       opened.add(day);
@@ -579,6 +588,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
     }
     if (offerUrl) {
       dialogOfferLink.href = offerUrl;
+      dialogOfferLink.textContent = offerLabel;
     } else {
       dialogOfferLink.removeAttribute('href');
     }
