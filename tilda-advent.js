@@ -572,9 +572,9 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
       dialogTitle.textContent = 'Ещё немного';
       dialogCopy.textContent = `Это окошко откроется ${day}\u00a0декабря в\u00a0${openingHour}:00 по\u00a0московскому времени.`;
     } else if (!preview && day < today) {
-      dialogTitle.textContent = 'Этот день уже прошёл';
+      dialogTitle.textContent = 'Это предложение уже завершилось';
       dialogCopy.textContent = doors.has(today)
-        ? 'Сюрприз дня ждёт тебя в\u00a0сегодняшнем окошке.'
+        ? 'Загляни в\u00a0сегодняшнее окошко: там новый сюрприз.'
         : 'Основной адвент проходит с\u00a09 по\u00a023\u00a0декабря.';
     } else {
       const [title, copy, url, label = 'Перейти'] = doors.get(day);
