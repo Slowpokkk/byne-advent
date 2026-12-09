@@ -499,6 +499,9 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
   let opened = readOpenedDays();
 
   function calendarDay(now = Date.now()) {
+    // Launch-day exception for door 9 only. Later doors keep the 10:00 Moscow schedule.
+    if (now >= Date.parse('2026-12-09T00:00:00+03:00') &&
+        now < Date.parse('2026-12-09T10:00:00+03:00')) return firstDay;
     // Before 10:00 Moscow time, the previous day's offer is still active.
     const windowDate = new Date(now - openingHour * 60 * 60 * 1000);
     const parts = dateFormatter.formatToParts(windowDate);
