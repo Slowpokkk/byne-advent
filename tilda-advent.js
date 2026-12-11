@@ -272,6 +272,7 @@ dialog::backdrop { background: #1d0910c4; backdrop-filter: blur(5px); }
 dialog .season { color: #783143; }
 dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em 0; }
 #dialog-copy { color: #57313a; margin: 0 auto 24px; max-width: 34ch; }
+dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
 .close {
   position: absolute;
   top: 8px;
@@ -444,7 +445,7 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
     ['Мини-сумки со\u00a0скидкой 15%', 'Выбирай мини-сумку для\u00a0себя или в\u00a0подарок.', '/advent_9', 'Выбрать мини-сумку'],
     ['Идеи для самых желанных подарков', 'Сумки, аксессуары и подарочные боксы BYNE — для близких и для себя.', 'https://bynebags.ru/podarki', 'Выбрать подарок'],
     ['Дарим Равиоли к Марго', 'Сегодня у Марго очаровательная компания. Выбирай свою Марго и получай мини-сумку Равиоли в подарок.', 'https://bynebags.ru/margo-ravioli', 'Выбрать Марго'],
-    ['Вечер для себя', 'Выключи уведомления, зажги свечу и включи фильм, который давно хотела пересмотреть.'],
+    ['', 'Сегодня в адвенте — премьера новой сумки BYNE. Франка уже доступна для предзаказа.', 'https://bynebags.ru/franka', 'Смотреть'],
     ['Подарок с подписью', 'Напиши пару строк от руки и спрячь записку под ленту на подарке.'],
     ['Мягкий свет', 'Пройдись вечером по знакомой улице и посмотри, как изменили её праздничные огни.'],
     ['Фактура декабря', 'Собери образ вокруг одной любимой фактуры. Пусть это будет шерсть, кожа или бархат.'],
@@ -595,6 +596,8 @@ dialog h2 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.05; margin: .4em
         // The current tab keeps progress when browser storage is unavailable.
       }
     }
+    dialogTitle.hidden = !dialogTitle.textContent;
+    dialog.setAttribute('aria-labelledby', dialogTitle.hidden ? 'dialog-date' : 'dialog-title');
     if (offerUrl) {
       dialogOfferLink.href = offerUrl;
       dialogOfferLink.textContent = offerLabel;
