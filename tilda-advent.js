@@ -500,6 +500,9 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
   let opened = readOpenedDays();
 
   function calendarDay(now = Date.now()) {
+    // One-time early switch to door 15 on December 15.
+    if (now >= Date.parse('2026-12-15T08:55:00+03:00') &&
+        now < Date.parse('2026-12-15T10:00:00+03:00')) return firstDay + 6;
     // One-time early switch to door 14 on December 14.
     if (now >= Date.parse('2026-12-14T08:24:00+03:00') &&
         now < Date.parse('2026-12-14T10:00:00+03:00')) return firstDay + 5;
@@ -555,7 +558,7 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
 
   function refresh() {
     const today = calendarDay();
-    const activeDay = isPreview ? 14 : today;
+    const activeDay = isPreview ? 15 : today;
     testWindows.hidden = !isPreview && today > 4;
     if (activeDay >= firstDay && activeDay <= lastDay) {
       activeRelief.setAttribute('href', '#relief-' + activeDay);
