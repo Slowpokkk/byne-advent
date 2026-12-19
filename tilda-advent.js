@@ -340,7 +340,7 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
       <div class="calendar-inner">
         <div class="calendar-copy">
           <h2 id="calendar-title">Что под&nbsp;<em>фольгой?</em></h2>
-          <p>Предложения будут открываться каждый день в&nbsp;10:00 по&nbsp;Москве и&nbsp;действовать ровно 24&nbsp;часа, успевай забрать.</p>
+          <p>Каждый день открывается новое предложение. Время открытия указано в&nbsp;окошке, успевай забрать.</p>
         </div>
         <div class="calendar-visual">
           <p id="preview" class="preview" hidden>Предпросмотр на&nbsp;14&nbsp;декабря</p>
@@ -460,6 +460,9 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
   ];
 
   const openingHour = 10;
+  const earlyOpeningDay = 19;
+  const earlyOpeningTime = '09:30';
+  const earlyOpeningAt = Date.parse(`2026-12-${earlyOpeningDay}T${earlyOpeningTime}:00+03:00`);
   const firstDay = 9;
   const lastDay = firstDay + surprises.length - 1;
   const doors = new Map([
@@ -500,6 +503,7 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
   let opened = readOpenedDays();
 
   function calendarDay(now = Date.now()) {
+    if (now >= earlyOpeningAt && now < Date.parse('2026-12-19T10:00:00+03:00')) return earlyOpeningDay;
     // One-time early switch to door 18 on December 18.
     if (now >= Date.parse('2026-12-18T09:13:00+03:00') &&
         now < Date.parse('2026-12-18T10:00:00+03:00')) return firstDay + 9;
@@ -598,7 +602,8 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
     let offerLabel;
     if (!preview && day > today) {
       dialogTitle.textContent = 'Ещё немного';
-      dialogCopy.textContent = `Это окошко откроется ${day}\u00a0декабря в\u00a0${openingHour}:00 по\u00a0московскому времени.`;
+      const openingTime = day === earlyOpeningDay ? earlyOpeningTime : `${openingHour}:00`;
+      dialogCopy.textContent = `Это окошко откроется ${day}\u00a0декабря в\u00a0${openingTime} по\u00a0московскому времени.`;
     } else if (!preview && day < today) {
       dialogTitle.textContent = 'Это предложение уже завершилось';
       dialogCopy.textContent = doors.has(today)
