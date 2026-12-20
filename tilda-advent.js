@@ -503,6 +503,9 @@ dialog h2[hidden] + #dialog-copy { margin-top: 16px; }
   let opened = readOpenedDays();
 
   function calendarDay(now = Date.now()) {
+    // One-time early switch to door 20 on December 20.
+    if (now >= Date.parse('2026-12-20T09:12:00+03:00') &&
+        now < Date.parse('2026-12-20T10:00:00+03:00')) return firstDay + 11;
     if (now >= earlyOpeningAt && now < Date.parse('2026-12-19T10:00:00+03:00')) return earlyOpeningDay;
     // One-time early switch to door 18 on December 18.
     if (now >= Date.parse('2026-12-18T09:13:00+03:00') &&
